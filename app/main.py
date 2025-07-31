@@ -1,7 +1,5 @@
-from fastapi import FastAPI, HTTPException
-from starlette.responses import Response
-
-from app.db.models import UserAnswer
+from fastapi import FastAPI, HTTPException, Response
+from app.db.models import UserAnswer, User, UserCreate
 from app.api import api
 
 app = FastAPI()
@@ -15,6 +13,12 @@ def root():
 @app.get("/user")
 def read_user():
     return api.read_user()
+
+
+@app.post("/user", status_code=201, response_model=User)
+def create_user(user: UserCreate):
+    created_user = api.create_user(user)
+    return created_user
 
 
 @app.get("/question/{position}", status_code=200)

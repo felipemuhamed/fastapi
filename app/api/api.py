@@ -1,4 +1,7 @@
 import json
+import os
+
+from app.db.models import User, UserCreate
 
 
 def read_user():
@@ -6,6 +9,35 @@ def read_user():
         users = json.load(stream)
 
     return users
+
+
+def create_user(user_data: UserCreate) -> User:
+    users_file_path = 'data/users.json'
+    users = []
+
+    os.makedirs(os.path.dirname(users_file_path), exist_ok=True)
+
+    if os.path.exists(users_file_path) and os.path.getsize(users_file_path) > 0:
+        with open(users_file_path, 'r') as stream:
+            try:
+                users = json.load(stream)
+            except json.JSONDecodeError:
+                users = []
+    
+    next_id = 1
+    if users:
+        # Ensure we find the max 'id' among all users for generating a new unique ID
+        max_id = max(user.get('id', 0) for user in users)
+        next_id = max_id + 1
+
+    new_user_dict = {"id": next_id, "name": user_data.name}
+            
+    users.append(new_user_dict)
+
+    with open(users_file_path, 'w') as stream:
+        json.dump(users, stream, indent=4)
+
+    return User(**new_user_dict)
 
 
 def read_questions(position: int):

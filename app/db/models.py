@@ -10,3 +10,12 @@ class Answer(BaseModel):
 class UserAnswer(BaseModel):
     user_id: int
     answers: List[Answer]
+
+
+class User(BaseModel):
+    id: int
+    name: str
+
+
+class UserCreate(BaseModel):
+    name: str
